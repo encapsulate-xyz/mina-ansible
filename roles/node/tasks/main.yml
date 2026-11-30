@@ -15,7 +15,7 @@
     log_file_path: "{{ node_log_file_path }}"
 
 - name: Include Install binary task
-  ansible.builtin.include_tasks: install_binary/main.yml
+  ansible.builtin.include_tasks: install_binary.yml
 
 - name: Ensure Mina Daemon config has the correct permissions
   ansible.builtin.file:
