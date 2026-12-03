@@ -17,6 +17,8 @@ default_node_types:
 mina:
   validator:
     source_url: minaprotocol/mina-daemon
+    # packages built from source_url by .github/workflows/publish-binary.yml
+    binary_source_url: https://TODO-bucket.TODO-region.digitaloceanspaces.com/mina
     ports:
       client_port: 8301
       external_port: 8302

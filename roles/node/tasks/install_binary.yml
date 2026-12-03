@@ -1,0 +1,56 @@
+---
+- name: Create a temporary directory
+  ansible.builtin.tempfile:
+    state: directory
+  register: node_package_tmp
+
+- name: Download and install the package
+  vars:
+    node_package_url: "{{ mina[type].binary_source_url }}/{{ type }}/{{ mina[type].version }}/{{ type }}-{{ mina[type].version }}-linux-amd64.tar.gz"
+    node_package_files:
+      - { src: bin/mina, dest: "{{ node_bin_dir }}/{{ service_identifier }}", mode: "0755" }
+      - { src: bin/coda-libp2p_helper, dest: "{{ node_bin_dir }}/coda-libp2p_helper", mode: "0755" }
+      - { src: lib/libjemalloc.so.2, dest: "{{ node_lib_dir }}/libjemalloc.so.2", mode: "0644" }
+  block:
+    - name: Download the package
+      ansible.builtin.get_url:
+        url: "{{ node_package_url }}"
+        dest: "{{ node_package_tmp.path }}/{{ node_package_url | basename }}"
+        checksum: "sha256:{{ node_package_url }}.sha256"
+        mode: "0600"
+        timeout: 300
+
+    - name: Extract the package
+      ansible.builtin.unarchive:
+        src: "{{ node_package_tmp.path }}/{{ node_package_url | basename }}"
+        dest: "{{ node_package_tmp.path }}"
+        remote_src: true
+
+    - name: Install the package files
+      ansible.builtin.copy:
+        src: "{{ node_package_tmp.path }}/{{ item.src }}"
+        dest: "{{ item.dest }}"
+        remote_src: true
+        owner: "root"
+        group: "root"
+        mode: "{{ item.mode }}"
+      loop: "{{ node_package_files }}"
+      notify:
+        - Restart service
+
+    - name: Install the daemon config
+      ansible.builtin.copy:
+        src: "{{ node_package_tmp.path }}/share/daemon.json"
+        dest: "{{ node_config_file_path }}"
+        remote_src: true
+        owner: "{{ service_identifier }}"
+        group: "{{ service_identifier }}"
+        mode: "0644"
+      notify:
+        - Restart service
+
+  always:
+    - name: Remove the temporary directory
+      ansible.builtin.file:
+        path: "{{ node_package_tmp.path }}"
+        state: absent

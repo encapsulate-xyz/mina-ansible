@@ -11,7 +11,3 @@ node_environment_general_file_name: "{{ service_identifier }}.env"
 # secret key file names
 node_private_key_file_name: wallet
 node_libp2p_key_file_name: libp2p
-
-# Lib file names
-node_lib_file_names:
-  - { src: "libjemalloc.so.2", dest: "libjemalloc.so.2" }

@@ -1,0 +1,32 @@
+name: Publish binary
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - group_vars/all.yml
+      - group_vars/mainnet.yml
+      - group_vars/testnet.yml
+      - .github/workflows/publish-binary.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validator:
+    uses: encapsulate-xyz/.github/.github/workflows/publish-binary.yml@main
+    with:
+      project: mina
+      component: validator # the inventory type
+      version_key: .mina.validator.version
+      image_key: .mina.validator.source_url
+      # Changing a rule rebuilds the published versions from the same images and replaces them at the
+      # same URL (the old ones are kept under <version>/replaced/). Runs only from main, via the
+      # publish-binary environment that holds the SPACES_* secrets.
+      files: |
+        /usr/local/bin/mina -> bin/mina
+        /usr/local/bin/coda-libp2p_helper -> bin/coda-libp2p_helper
+        /usr/lib/x86_64-linux-gnu/libjemalloc.so.2 -> lib/libjemalloc.so.2
+        /var/lib/coda/{.mina.validator.config_file_name} -> share/daemon.json
+    secrets: inherit
