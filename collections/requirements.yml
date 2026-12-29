@@ -1,6 +1,9 @@
 ---
+# Installed from GitHub so that a Galaxy outage doesn't block CI
 collections:
-  - name: community.general
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
     version: 9.5.1
-  - name: community.hashi_vault
+  - name: https://github.com/ansible-collections/community.hashi_vault.git
+    type: git
     version: 6.2.0
